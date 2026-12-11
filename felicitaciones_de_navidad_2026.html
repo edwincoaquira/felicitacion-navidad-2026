@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Feliz Navidad 2026 - Felicitaciones</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Tipografías festivas elegantes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            script: ['"Great Vibes"', 'cursive'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Montserrat"', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              200: '#faecc3',
+              300: '#f3d285',
+              400: '#e6c167',
+              500: '#d4af37',
+              600: '#aa8622',
+            },
+            pine: {
+              950: '#07120e',
+              900: '#0c1f18',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #07120e;
+      color: #ffffff;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Zonas seguras para teléfonos con notch */
+    .safe-frame {
+      top: max(14px, env(safe-area-inset-top));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: max(14px, env(safe-area-inset-left));
+      right: max(14px, env(safe-area-inset-right));
+    }
+
+    /* Efecto Ken Burns (acercamiento cinematográfico lento) */
+    .slide-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1);
+      transition: opacity 1.5s ease-in-out, transform 6.8s ease-out;
+      will-change: opacity, transform;
+    }
+
+    .slide-layer.active {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    /* Respiración lenta en la imagen de portada */
+    .cover-zoom {
+      animation: coverBreath 14s ease-in-out infinite alternate;
+    }
+    @keyframes coverBreath {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    /* Pulso en el sello de lacre */
+    .seal-pulse {
+      animation: sealGlow 2.4s infinite;
+    }
+    @keyframes sealGlow {
+      0%, 100% {
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 0 0 rgba(243, 210, 133, 0.55);
+      }
+      50% {
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 0 16px rgba(243, 210, 133, 0);
+      }
+    }
+
+    /* Animaciones de entrada escalonada al abrir */
+    .anim-item {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    .invite-visible .anim-item {
+      animation: fadeUp 0.9s ease forwards;
+    }
+    .delay-1 { animation-delay: 0.2s; }
+    .delay-2 { animation-delay: 0.4s; }
+    .delay-3 { animation-delay: 0.6s; }
+    .delay-4 { animation-delay: 0.8s; }
+    .delay-5 { animation-delay: 1.0s; }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500 selection:text-pine-950">
+
+  <!-- Lienzo de Nieve Suave (Pantalla Completa) -->
+  <canvas id="snowCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-30"></canvas>
+
+  <!-- Lienzo de Confeti Festivo (Al enviar buenos deseos) -->
+  <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <!-- Notificación Toast Flotante -->
+  <div id="toastBox"
+    class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[90vw] max-w-sm px-4 py-3 rounded-full bg-pine-950/90 border border-gold-300/60 backdrop-blur-md text-white text-xs sm:text-sm text-center shadow-2xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-3">
+    <span id="toastText">Mensaje</span>
+  </div>
+
+  <!-- ========================================================================
+       PANTALLA 1: PORTADA NAVIDEÑA INMERSIVA A PANTALLA COMPLETA
+  ========================================================================= -->
+  <section id="coverScreen"
+    class="fixed inset-0 z-20 w-screen h-[100dvh] flex items-center justify-center transition-all duration-1000">
+
+    <!-- Fondo fotográfico invernal navideño de portada -->
+    <div id="coverBgImage" class="absolute inset-0 bg-cover bg-center cover-zoom"
+      style="background-image: url('https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=1600&q=85');">
+    </div>
+
+    <!-- Capa oscura radial para máximo contraste -->
+    <div class="absolute inset-0"
+      style="background: radial-gradient(circle at center, rgba(10, 26, 19, 0.38) 0%, rgba(5, 12, 9, 0.84) 100%);">
+    </div>
+
+    <!-- Marco Dorado Ornamental de borde a borde -->
+    <div class="fixed safe-frame border border-gold-300/45 rounded-2xl pointer-events-none">
+      <span class="absolute -top-1 -left-1 w-3.5 h-3.5 border-t-2 border-l-2 border-gold-300 rounded-tl-md"></span>
+      <span class="absolute -top-1 -right-1 w-3.5 h-3.5 border-t-2 border-r-2 border-gold-300 rounded-tr-md"></span>
+      <span class="absolute -bottom-1 -left-1 w-3.5 h-3.5 border-b-2 border-l-2 border-gold-300 rounded-bl-md"></span>
+      <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 border-b-2 border-r-2 border-gold-300 rounded-br-md"></span>
+    </div>
+
+    <!-- Contenido Central de Portada -->
+    <div class="relative z-10 w-full max-w-xl px-6 flex flex-col items-center text-center">
+      <span class="text-xs sm:text-sm uppercase tracking-[0.28em] text-gold-300 font-semibold mb-3 drop-shadow">
+        ✦ NAVIDAD 2026 ✦
+      </span>
+
+      <h1 class="font-script text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)] mb-2"
+        style="font-size: clamp(4.1rem, 15vw, 7.6rem); line-height: 1.05;">
+        Feliz Navidad
+      </h1>
+
+      <p class="font-serif italic text-gold-300 text-xl sm:text-3xl mb-9 drop-shadow">
+        Con mucho cariño
+      </p>
+
+      <!-- Sello de Lacre Dorado/Rojo Interactivo -->
+      <button id="openInviteBtn" type="button" aria-label="Abrir felicitación de Feliz Navidad 2026"
+        class="seal-pulse relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-gold-300 flex items-center justify-center text-amber-50 font-serif font-bold text-lg sm:text-xl tracking-[0.12em] uppercase cursor-pointer active:scale-95 transition-transform"
+        style="background: radial-gradient(circle at 30% 30%, #b91c1c, #7f1d1d);">
+        <span class="absolute inset-1.5 rounded-full border border-dashed border-gold-300/75 pointer-events-none"></span>
+        <span>Abrir</span>
+      </button>
+
+      <p class="mt-4 text-xs sm:text-sm tracking-[0.14em] text-white/80">
+        Toca el sello para abrir tu saludo
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PANTALLA 2: FELICITACIÓN HERO CON CARRUSEL AUTOMÁTICO CADA 5 SEGUNDOS
+  ========================================================================= -->
+  <div id="mainInviteScreen"
+    class="fixed inset-0 z-10 w-screen h-[100dvh] opacity-0 invisible transition-opacity duration-1000">
+
+    <!-- Carrusel de Imágenes Navideñas con Efecto Ken Burns -->
+    <div id="slideshowContainer" class="absolute inset-0 overflow-hidden">
+      <div class="slide-layer active"
+        style="background-image: url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1600&q=85');">
+      </div>
+      <div class="slide-layer"
+        style="background-image: url('https://images.unsplash.com/photo-1576919228236-a097c32a5cd4?auto=format&fit=crop&w=1600&q=85');">
+      </div>
+      <div class="slide-layer"
+        style="background-image: url('https://images.unsplash.com/photo-1482517967863-00e15c9b44be?auto=format&fit=crop&w=1600&q=85');">
+      </div>
+      <div class="slide-layer"
+        style="background-image: url('https://images.unsplash.com/photo-1513297887119-d46091b24bfa?auto=format&fit=crop&w=1600&q=85');">
+      </div>
+
+      <!-- Filtro degradado sutil estilo hero para lectura impecable -->
+      <div class="absolute inset-0"
+        style="background: linear-gradient(to bottom, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.52) 50%, rgba(0,0,0,0.72) 100%);">
+      </div>
+    </div>
+
+    <!-- Barra Superior Discreta (Solo botón Portada) -->
+    <header class="fixed top-0 inset-x-0 z-40 px-4 sm:px-8 pt-4 flex items-center justify-between pointer-events-none"
+      style="padding-top: max(16px, env(safe-area-inset-top));">
+      <button id="backToCoverBtn" type="button"
+        class="pointer-events-auto min-h-[42px] px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/35 text-white text-xs sm:text-sm font-medium flex items-center gap-2 transition">
+        <i class="fa-solid fa-arrow-left text-gold-300"></i>
+        <span>Portada</span>
+      </button>
+    </header>
+
+    <!-- Contenido Hero Minimalista Centrado -->
+    <main class="relative z-20 w-full h-[100dvh] px-6 flex flex-col items-center justify-center text-center">
+
+      <!-- Etiqueta Superior Navidad 2026 -->
+      <p class="anim-item delay-1 text-xs sm:text-sm uppercase tracking-[0.25em] font-semibold text-gold-300 mb-2.5 drop-shadow">
+        ✦ NAVIDAD 2026 ✦
+      </p>
+
+      <!-- Título Principal -->
+      <h2 id="mainTitleText"
+        class="anim-item delay-2 font-script text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] mb-3"
+        style="font-size: clamp(3.5rem, 13vw, 6.8rem); line-height: 1.06;">
+        ¡Feliz Navidad!
+      </h2>
+
+      <!-- Mensaje de Felicitación Navidad 2026 -->
+      <p id="subtitleText"
+        class="anim-item delay-3 max-w-xl font-light text-white/95 leading-relaxed mb-4 drop-shadow"
+        style="font-size: clamp(0.95rem, 3.1vw, 1.2rem);">
+        Que esta Navidad 2026 llene tu hogar de paz, amor, salud y momentos inolvidables junto a quienes más quieres.
+      </p>
+
+          <!-- Firma / Dedicatoria -->
+       <div class="anim-item delay-4 text-base sm:text-lg font-serif italic text-gold-300 font-medium mb-8 drop-shadow flex flex-col items-center gap-1 text-center">
+      <span>Con mucho cariño</span>
+       <span id="signatureText" class="inline-flex items-center gap-1.5">
+       <i class="fa-solid fa-sparkles text-xs"></i>
+       <span>El Directorio del Encanto 13 de Julio "El Encanto"</span>
+        </span>
+        </div>
+
+      <!-- Botones Cristalinos Minimalistas -->
+      <div class="anim-item delay-5 flex items-center justify-center gap-3 flex-wrap">
+        <button id="sendWishesBtn" type="button"
+          class="min-h-[48px] px-7 py-3 rounded-full bg-white/18 hover:bg-white/30 active:scale-95 backdrop-blur-md border border-white/50 text-white text-sm sm:text-base font-medium tracking-wide shadow-lg transition flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-gold-300"></i>
+          <span>Enviar buenos deseos</span>
+        </button>
+
+        <button id="musicBtn" type="button" aria-label="Pausar o reproducir música"
+          class="w-12 h-12 rounded-full bg-white/18 hover:bg-white/30 active:scale-95 backdrop-blur-md border border-white/50 text-white text-base flex items-center justify-center shadow-lg transition">
+          <i id="musicIcon" class="fa-solid fa-volume-high text-gold-300"></i>
+        </button>
+
+        <button id="shareBtn" type="button" aria-label="Compartir felicitación"
+          class="w-12 h-12 rounded-full bg-white/18 hover:bg-white/30 active:scale-95 backdrop-blur-md border border-white/50 text-white text-base flex items-center justify-center shadow-lg transition">
+          <i class="fa-solid fa-share-nodes text-gold-300"></i>
+        </button>
+      </div>
+
+      <!-- Puntos Indicadores Inferiores del Carrusel -->
+      <div id="dotsContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-30"
+        style="bottom: max(22px, env(safe-area-inset-bottom));">
+        <button type="button" aria-label="Imagen 1" class="dot-btn w-2.5 h-2.5 rounded-full bg-white scale-125 transition-all" data-index="0"></button>
+        <button type="button" aria-label="Imagen 2" class="dot-btn w-2.5 h-2.5 rounded-full bg-white/40 transition-all" data-index="1"></button>
+        <button type="button" aria-label="Imagen 3" class="dot-btn w-2.5 h-2.5 rounded-full bg-white/40 transition-all" data-index="2"></button>
+        <button type="button" aria-label="Imagen 4" class="dot-btn w-2.5 h-2.5 rounded-full bg-white/40 transition-all" data-index="3"></button>
+      </div>
+    </main>
+  </div>
+ <audio id="bgMusic" src="audio/musica1.mp3" loop preload="auto"></audio>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // 1. NIEVE SUAVE A PANTALLA COMPLETA
+      // =========================================================================
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      let snowflakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+      }
+
+      function initSnow() {
+        const count = Math.min(80, Math.floor((window.innerWidth * window.innerHeight) / 11500));
+        snowflakes = [];
+        for (let i = 0; i < count; i++) {
+          snowflakes.push({
+            x: Math.random() * snowCanvas.width,
+            y: Math.random() * snowCanvas.height,
+            r: Math.random() * 2.4 + 0.8,
+            speedY: Math.random() * 0.85 + 0.3,
+            speedX: (Math.random() - 0.5) * 0.4,
+            opacity: Math.random() * 0.65 + 0.2,
+            sway: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function renderSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of snowflakes) {
+          f.sway += 0.015;
+          f.y += f.speedY;
+          f.x += f.speedX + Math.sin(f.sway) * 0.25;
+
+          if (f.y > snowCanvas.height) {
+            f.y = -5;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width) f.x = 0;
+          if (f.x < 0) f.x = snowCanvas.width;
+
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          snowCtx.fill();
+        }
+        requestAnimationFrame(renderSnow);
+      }
+
+      // =========================================================================
+      // 2. CONFETI FESTIVO AL ENVIAR BUENOS DESEOS
+      // =========================================================================
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiActive = false;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      function triggerConfetti() {
+        const colors = ['#d4af37', '#faecc3', '#b91c1c', '#15803d', '#ffffff'];
+        for (let i = 0; i < 110; i++) {
+          confettiPieces.push({
+            x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 100,
+            y: confettiCanvas.height * 0.65,
+            vx: (Math.random() - 0.5) * 12,
+            vy: Math.random() * -12 - 4,
+            size: Math.random() * 7 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            alpha: 1
+          });
+        }
+        if (!confettiActive) {
+          confettiActive = true;
+          renderConfetti();
+        }
+      }
+
+      function renderConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces = confettiPieces.filter(p => p.alpha > 0.02 && p.y < confettiCanvas.height + 20);
+
+        for (const p of confettiPieces) {
+          p.vy += 0.32;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.985;
+          p.rot += p.rotSpeed;
+          p.alpha -= 0.008;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rot * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.alpha);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          confettiCtx.restore();
+        }
+
+        if (confettiPieces.length > 0) {
+          requestAnimationFrame(renderConfetti);
+        } else {
+          confettiActive = false;
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        resizeSnow();
+        resizeConfetti();
+        initSnow();
+      });
+
+      // =========================================================================
+      // 3. MÚSICA NAVIDEÑA DESDE ARCHIVO MP3
+      // =========================================================================
+      const bgMusic = document.getElementById('bgMusic');
+      let isMusicPlaying = false;
+
+      function setMusicState(play) {
+        const musicIcon = document.getElementById('musicIcon');
+        isMusicPlaying = play;
+
+        if (isMusicPlaying) {
+          musicIcon.className = 'fa-solid fa-volume-high text-gold-300';
+          bgMusic.volume = 0.8;
+          bgMusic.play().catch(() => {
+            isMusicPlaying = false;
+            musicIcon.className = 'fa-solid fa-volume-xmark text-white/75';
+            showToast('Toca el botón de audio para reproducir la música');
+          });
+        } else {
+          musicIcon.className = 'fa-solid fa-volume-xmark text-white/75';
+          bgMusic.pause();
+        }
+      }
+
+      // =========================================================================
+      // 4. PORTADA -> SEGUNDA PANTALLA + CARRUSEL AUTOMÁTICO CADA 5 SEGUNDOS
+      // =========================================================================
+      const coverScreen = document.getElementById('coverScreen');
+      const mainInviteScreen = document.getElementById('mainInviteScreen');
+      const openInviteBtn = document.getElementById('openInviteBtn');
+      const backToCoverBtn = document.getElementById('backToCoverBtn');
+
+      const slides = document.querySelectorAll('.slide-layer');
+      const dots = document.querySelectorAll('.dot-btn');
+      let currentSlide = 0;
+      let slideshowInterval = null;
+
+      function goToSlide(index) {
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === index);
+        });
+        dots.forEach((dot, i) => {
+          if (i === index) {
+            dot.classList.remove('bg-white/40');
+            dot.classList.add('bg-white', 'scale-125');
+          } else {
+            dot.classList.remove('bg-white', 'scale-125');
+            dot.classList.add('bg-white/40');
+          }
+        });
+        currentSlide = index;
+      }
+
+      function startSlideshow() {
+        if (slideshowInterval) clearInterval(slideshowInterval);
+        slideshowInterval = setInterval(() => {
+          goToSlide((currentSlide + 1) % slides.length);
+        }, 5000);
+      }
+
+      dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+          goToSlide(Number(dot.dataset.index));
+          startSlideshow();
+        });
+      });
+
+      function showToast(msg) {
+        const toast = document.getElementById('toastBox');
+        document.getElementById('toastText').textContent = msg;
+        toast.classList.remove('opacity-0', '-translate-y-3');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-3');
+        }, 2800);
+      }
+
+      // Abrir invitación al pulsar el sello de lacre
+      openInviteBtn.addEventListener('click', () => {
+        coverScreen.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+        mainInviteScreen.classList.remove('invisible');
+
+        requestAnimationFrame(() => {
+          mainInviteScreen.classList.remove('opacity-0');
+          mainInviteScreen.classList.add('opacity-100', 'invite-visible');
+        });
+
+        setTimeout(() => {
+          coverScreen.classList.add('hidden');
+        }, 900);
+
+        setMusicState(true);
+        startSlideshow();
+      });
+
+      // Volver a la portada
+      backToCoverBtn.addEventListener('click', () => {
+        coverScreen.classList.remove('hidden', 'pointer-events-none');
+        mainInviteScreen.classList.remove('opacity-100', 'invite-visible');
+        mainInviteScreen.classList.add('opacity-0');
+
+        requestAnimationFrame(() => {
+          coverScreen.classList.remove('opacity-0', 'scale-105');
+        });
+
+        setTimeout(() => {
+          mainInviteScreen.classList.add('invisible');
+        }, 900);
+      });
+
+      // Botón pausar/reanudar música
+      document.getElementById('musicBtn').addEventListener('click', () => {
+        setMusicState(!isMusicPlaying);
+      });
+
+      // =========================================================================
+      // 5. LLUVIA DE BUENOS DESEOS Y COMPARTIR EN MÓVIL
+      // =========================================================================
+      const warmWishes = [
+        '✨ ¡Que la alegría de esta Navidad 2026 brille en tu corazón!',
+        '🎄 ¡Paz, salud y bendiciones infinitas para ti y tu familia!',
+        '🌟 ¡Felices Fiestas! Que cada deseo se haga realidad en 2026.',
+        '🎁 ¡Un abrazo gigante lleno de amor en esta Navidad 2026!'
+      ];
+      let wishIndex = 0;
+
+      document.getElementById('sendWishesBtn').addEventListener('click', () => {
+        triggerConfetti();
+        showToast(warmWishes[wishIndex]);
+        wishIndex = (wishIndex + 1) % warmWishes.length;
+      });
+
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        const title = document.getElementById('mainTitleText').innerText.trim();
+        const msg = document.getElementById('subtitleText').innerText.trim();
+        const sig = document.getElementById('signatureText').innerText.trim();
+
+        const shareText = `🎄 *${title} - Navidad 2026* 🎄\n\n"${msg}"\n\n✨ ${sig}`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Felicitaciones de Navidad 2026', text: shareText });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        const temp = document.createElement('textarea');
+        temp.value = shareText;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('¡Felicitación copiada lista para enviar!');
+        } catch (e) {
+          showToast('No se pudo copiar');
+        } finally {
+          document.body.removeChild(temp);
+        }
+      });
+
+      // Arrancar nieve al cargar
+      resizeSnow();
+      resizeConfetti();
+      initSnow();
+      renderSnow();
+    });
+  </script>
+</body>
+</html>
